@@ -1,0 +1,120 @@
+# FPGA demodulator for SatDump
+
+This project enables live demodulation and decoding of high-symbol-rate signals, such X-band downlinks of weather satellites. Processing these passes offline previously meant recording baseband files that could exceed 50 GB and take nearly an hour to demodulate. The FPGA recovers symbols and can run Viterbi decoding. SatDump displays the constellation and SNR, decodes frames, and generates products.
+
+This repository contains the [C++17 host driver](libfpga_demod/), which handles FPGA configuration and sample transport, and the [SatDump plugin](satdump-fpga-demod/). The FPGA HDL is maintained privately. Prebuilt bitstreams are available below.
+
+## Supported hardware
+
+| Hardware | How it connects to SatDump |
+| --- | --- |
+| **Nuand bladeRF 2.0 micro xA4** | The **bladeRF FPGA** Recorder source sends raw IQ from RX1 to the waterfall and recording path and receives FPGA-demodulated symbols from RX2 over USB. |
+| **Sipeed Tang Mega 60K** | The optional Ethernet pipeline sends live or recorded IQ to the FPGA over UDP and receives demodulated symbols or decoded bits. The live SDR is selected through SatDump. |
+Support for the USRP B210 and compatible boards is planned.
+
+## FPGA bitstreams
+
+| Hardware | Bitstream |
+| --- | --- |
+| bladeRF 2.0 micro xA4 | [demodxA4.rbf](bitstreams/bladerf-micro-a4/demodxA4.rbf) |
+| Tang Mega 60K | [tangmega60k_demodulator](bitstreams/tang-mega-60k/tangmega60k_demodulator.zip) |
+
+### bladeRF FPGA update
+
+The bladeRF plugin requires **libbladeRF 2.6.0** or newer and FX3 firmware 2.6.0. Check the installed version with `bladeRF-cli --lib-version`.
+
+Follow Nuand’s official guides to update the bladeRF host software and FX3 firmware.
+
+With SatDump stopped, run these commands from the host repository directory. The lowercase `-l` loads the bitstream until the device is reset or unplugged.
+
+```sh
+bladeRF-cli -l bitstreams/bladerf-micro-a4/demodxA4.rbf
+```
+
+For automatic loading at power-up, use uppercase `-L` to write the bitstream to the board's SPI flash, then unplug and reconnect the device. [Nuand FPGA autoloading guide](https://github.com/Nuand/bladeRF/wiki/FPGA-Autoloading)
+
+```sh
+bladeRF-cli -L bitstreams/bladerf-micro-a4/demodxA4.rbf
+```
+
+## Build and install
+
+### Build the plugin for an installed SatDump
+
+Use a recent SatDump 2.x build with its development headers and VOLK installed. The reference source revision is the [SatDump submodule](external/SatDump/) pinned by this repository.
+
+```sh
+cmake -S . -B build/plugin
+cmake --build build/plugin --parallel
+sudo cmake --install build/plugin
+```
+
+By default, the install uses the detected SatDump prefix and library directory. The plugin goes into `<libdir>/satdump/plugins/` and the enabled pipeline files go into `<prefix>/share/satdump/resources/pipelines/`.
+
+| CMake option | Purpose |
+| --- | --- |
+| `-DFPGA_DEMOD_BUILD_TANG_MEGA_60K=OFF` | Build the Tang Mega 60K UDP demodulator and install its pipelines. Default is `OFF`. |
+| `-DFPGA_DEMOD_ENABLE_BLADERF=ON` | Skip the bladeRF Recorder source, symbol processing module, and their pipelines. Default is `ON`. |
+| `-DFPGA_DEMOD_BUILD_SATDUMP_PLUGIN=ON` | Build and install the host driver by itself. Default is `ON`. |
+
+To uninstall the files recorded by the latest install from this build directory:
+
+```sh
+cmake --build build/plugin --target uninstall
+```
+
+### Build SatDump and the plugin from source
+
+Initialize the pinned SatDump submodule and install the [SatDump build dependencies](external/SatDump/README.md). The script builds and stages `libfpga_demod` locally before building SatDump with the plugin.
+
+```sh
+git submodule update --init --recursive
+./build_satdump.sh
+sudo cmake --install build/libfpga_demod
+sudo cmake --install build/satdump
+```
+
+The script uses the available processors by default. Set `CMAKE_BUILD_PARALLEL_LEVEL` to limit parallel jobs, or pass `--configure-only` as the first argument to stop after configuring SatDump.
+
+## Satellite pipelines
+
+The [pipeline presets](satdump-fpga-demod/resources/pipelines/) contain the decoder options for each hardware variant. Add a pipeline JSON file to configure another satellite.
+
+| Satellite | Service | Modulation | Recommended sample rate |
+| --- | --- | --- | --- |
+| Aqua | Direct Broadcast | OQPSK | 15 Msps |
+| Suomi NPP / JPSS-1 | HRD | QPSK | 25 Msps |
+| JPSS-2 | HRD | OQPSK | 40 Msps |
+| FengYun-3 D/E/F/H | AHRPT | QPSK | 55 Msps |
+| FengYun-3 G | AHRPT | QPSK | 15 Msps |
+| Elektro-L | RDAS | BPSK | 55 Msps |
+| Arktika-M | RDAS | BPSK | 55 Msps |
+
+## Using the plugin
+
+### bladeRF 2.0 micro xA4
+
+**Connect the RF signal to RX1. Only the physical RX1 input is currently supported.** RX1 remains available as a normal raw IQ stream for SatDump's waterfall and recording. The FPGA demodulates the same RX1 signal and sends the resulting data to the decoder over the logical RX2 stream.
+
+In the SatDump Recorder, select **bladeRF FPGA**. Set the sample rate and downconverter offset for the signal, then choose its **(bladeRF FPGA)** live pipeline.
+
+### Tang Mega 60K
+
+Load the Tang Mega 60K bitstream and build with `-DFPGA_DEMOD_BUILD_TANG_MEGA_60K=ON`.
+
+Connect the board to a **dedicated Ethernet interface** on the host. A spare Ethernet port or a USB Ethernet adapter works. Use a static IPv4 address on that interface.
+
+| Setting | Value |
+| --- | --- |
+| FPGA address | `192.168.3.2` |
+| Host Ethernet address | `192.168.3.100/24` |
+| Subnet | `192.168.3.0/24` (netmask `255.255.255.0`) |
+| Gateway and DNS | Leave unset for the FPGA link |
+
+Keep Wi-Fi or your other network interface on a different subnet so the host routes traffic for `192.168.3.2` through the dedicated interface. On Linux, run `ip route get 192.168.3.2` and check that it shows the dedicated interface and `src 192.168.3.100`.
+
+Select the corresponding **FPGA** pipeline in SatDump. The defaults send IQ to UDP port `8000` and configuration commands to UDP port `8001` on the board. The host listens for demodulated data on UDP port `8002`. To bind that listener to the dedicated interface's address, set `fpga_bind_address` to `192.168.3.100` in the pipeline parameters.
+
+## Support
+
+If you find the project useful, you can [support DigitElektro on Ko-fi](https://ko-fi.com/digitelektro).

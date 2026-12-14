@@ -1,0 +1,358 @@
+{
+    "fengyun3_h_ahrpt_bladerf_fpga": {
+        "name": "FengYun-3H AHRPT (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "frequencies": [
+            [
+                "Main",
+                7860000000
+            ]
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 55000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": true,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA rate-3/4 Viterbi decoder"
+            },
+            "dump_mersi": {
+                "type": "bool",
+                "value": false,
+                "name": "Dump MERSI (.bin)",
+                "description": "Save raw MERSI frames for external processing"
+            },
+            "mersi_histmatch": {
+                "type": "bool",
+                "value": true,
+                "name": "MERSI line-based histogram equalization",
+                "description": "Smooth brightness differences between MERSI image lines"
+            }
+        },
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 38.4e6,
+                    "rrc_alpha": 0.35,
+                    "pll_bw": 0.008,
+                    "clock_omega_relative_limit": 0.005,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 7,
+                    "timing_proportional_gain": 10000,
+                    "timing_integral_gain": 10,
+                    "fpga_viterbi_decoded": true,
+                    "fpga_viterbi_rate_3_4": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_fengyun_ahrpt_decoder",
+                "parameters": {
+                    "viterbi_outsync_after": 20,
+                    "viterbi_ber_thresold": 0.26,
+                    "invert_second_viterbi": true
+                }
+            },
+            "products": {
+                "module": "fy3_instruments",
+                "parameters": {
+                    "satellite": "fy3f",
+                    "mersi_bowtie": true,
+                    "mersi_histmatch": false
+                }
+            }
+        }
+    },
+    "fengyun3_d_ahrpt_bladerf_fpga": {
+        "name": "FengYun-3D AHRPT (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "frequencies": [
+            [
+                "Main",
+                7860000000
+            ]
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 55000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": true,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA rate-3/4 Viterbi decoder"
+            },
+            "dump_mersi": {
+                "type": "bool",
+                "value": false,
+                "name": "Dump MERSI (.bin)",
+                "description": "Save raw MERSI frames for external processing"
+            },
+            "mersi_histmatch": {
+                "type": "bool",
+                "value": true,
+                "name": "MERSI line-based histogram equalization",
+                "description": "Smooth brightness differences between MERSI image lines"
+            }
+        },
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 30e6,
+                    "rrc_alpha": 0.35,
+                    "pll_bw": 0.008,
+                    "clock_omega_relative_limit": 0.005,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 7,
+                    "timing_proportional_gain": 10000,
+                    "timing_integral_gain": 10,
+                    "fpga_viterbi_decoded": true,
+                    "fpga_viterbi_rate_3_4": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_fengyun_ahrpt_decoder",
+                "parameters": {
+                    "viterbi_outsync_after": 20,
+                    "viterbi_ber_thresold": 0.26,
+                    "invert_second_viterbi": true
+                }
+            },
+            "products": {
+                "module": "fy3_instruments",
+                "parameters": {
+                    "satellite": "fy3d",
+                    "mersi_bowtie": true,
+                    "mersi_histmatch": false
+                }
+            }
+        }
+    },
+    "fengyun3_e_ahrpt_bladerf_fpga": {
+        "name": "FengYun-3E AHRPT (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "frequencies": [
+            [
+                "Main",
+                7860000000
+            ]
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 55000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": true,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA rate-3/4 Viterbi decoder"
+            },
+            "dump_mersi": {
+                "type": "bool",
+                "value": false,
+                "name": "Dump MERSI (.bin)",
+                "description": "Save raw MERSI frames for external processing"
+            },
+            "mersi_histmatch": {
+                "type": "bool",
+                "value": true,
+                "name": "MERSI line-based histogram equalization",
+                "description": "Smooth brightness differences between MERSI image lines"
+            }
+        },
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 38.4e6,
+                    "rrc_alpha": 0.35,
+                    "pll_bw": 0.008,
+                    "clock_omega_relative_limit": 0.005,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 7,
+                    "timing_proportional_gain": 10000,
+                    "timing_integral_gain": 10,
+                    "fpga_viterbi_decoded": true,
+                    "fpga_viterbi_rate_3_4": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_fengyun_ahrpt_decoder",
+                "parameters": {
+                    "viterbi_outsync_after": 20,
+                    "viterbi_ber_thresold": 0.26,
+                    "invert_second_viterbi": true
+                }
+            },
+            "products": {
+                "module": "fy3_instruments",
+                "parameters": {
+                    "satellite": "fy3e",
+                    "mersi_bowtie": true,
+                    "mersi_histmatch": false
+                }
+            }
+        }
+    },
+    "fengyun3_f_ahrpt_bladerf_fpga": {
+        "name": "FengYun-3F AHRPT (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "frequencies": [
+            [
+                "Main",
+                7860e6
+            ]
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 55000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": true,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA rate-3/4 Viterbi decoder"
+            },
+            "dump_mersi": {
+                "type": "bool",
+                "value": false,
+                "name": "Dump MERSI (.bin)",
+                "description": "Save raw MERSI frames for external processing"
+            },
+            "mersi_histmatch": {
+                "type": "bool",
+                "value": true,
+                "name": "MERSI line-based histogram equalization",
+                "description": "Smooth brightness differences between MERSI image lines"
+            }
+        },
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 38400000,
+                    "rrc_alpha": 0.35,
+                    "clock_omega_relative_limit": 0.005,
+                    "costas_max_offset": 200000,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 7,
+                    "timing_proportional_gain": 10000,
+                    "timing_integral_gain": 10,
+                    "fpga_viterbi_rate_3_4": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_fengyun_ahrpt_decoder",
+                "parameters": {
+                    "viterbi_outsync_after": 20,
+                    "viterbi_ber_thresold": 0.26,
+                    "invert_second_viterbi": true
+                }
+            },
+            "products": {
+                "module": "fy3_instruments",
+                "parameters": {
+                    "satellite": "fy3h",
+                    "mersi_bowtie": true,
+                    "mersi_histmatch": false
+                }
+            }
+        }
+    },
+    "fengyun3_g_ahrpt_bladerf_fpga": {
+        "name": "FengYun-3G AHRPT (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "frequencies": [
+            [
+                "Main",
+                7790e6
+            ]
+        ],
+        "parameters": {
+            "satellite_rotated": {
+                "type": "bool",
+                "value": false,
+                "name": "Rotated Satellite",
+                "description": "FengYun-3G sometimes gets rotated.\nWhen this happens, the images will appear very choppy or swapped.\nThis option will fix it."
+            },
+            "dump_mersi": {
+                "type": "bool",
+                "value": false,
+                "name": "Dump MERSI(.bin)",
+                "description": "Dump raw MERSI frames for processing with\nother software, such as Fred's WeatherSat!"
+            },
+            "mersi_histmatch": {
+                "type": "bool",
+                "value": true,
+                "name": "MERSI Line-based histogram equalization",
+                "description": "Toggle line-based histogram equalization for MERSI, to make the image smoother.\nHowever, this causes problems with thunderstorm clouds appearing too white."
+            }
+        },
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 6e6,
+                    "rrc_alpha": 0.35,
+                    "pll_bw": 0.008,
+                    "clock_omega_relative_limit": 0.005,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 7,
+                    "timing_proportional_gain": 10000,
+                    "timing_integral_gain": 10,
+                    "fpga_viterbi_decoded": true,
+                    "fpga_viterbi_rate_3_4": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_fengyun_ahrpt_decoder",
+                "parameters": {
+                    "viterbi_outsync_after": 20,
+                    "viterbi_ber_thresold": 0.26,
+                    "invert_second_viterbi": true,
+                    "fpga_viterbi_decoded": true
+                }
+            },
+            "products": {
+                "module": "fy3_instruments",
+                "parameters": {
+                    "satellite": "fy3g",
+                    "mersi_bowtie": true,
+                    "mersi_histmatch": false
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+set(manifest "@CMAKE_CURRENT_BINARY_DIR@/install_manifest.txt")
+
+if(NOT EXISTS "${manifest}")
+    message(FATAL_ERROR "Install manifest not found: ${manifest}")
+endif()
+
+file(STRINGS "${manifest}" installed_files)
+
+foreach(installed_file IN LISTS installed_files)
+    set(target "$ENV{DESTDIR}${installed_file}")
+
+    if(EXISTS "${target}" OR IS_SYMLINK "${target}")
+        message(STATUS "Removing ${target}")
+        file(REMOVE "${target}")
+
+        if(EXISTS "${target}" OR IS_SYMLINK "${target}")
+            message(FATAL_ERROR "Could not remove ${target}")
+        endif()
+    else()
+        message(STATUS "Already absent: ${target}")
+    endif()
+endforeach()

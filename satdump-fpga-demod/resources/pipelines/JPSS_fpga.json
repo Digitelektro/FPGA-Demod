@@ -1,0 +1,132 @@
+{
+    "npp_hrd_fpga": {
+        "name": "Suomi NPP / JPSS-1 HRD FPGA",
+        "live": [
+            1,
+            2
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 25e6
+            },
+            "use_ephemeris": {
+                "type": "bool",
+                "value": true,
+                "name": "Use Ephemeris",
+                "description": "Use Ephemeris data from HRD instead of TLE"
+            }
+        },
+        "frequencies": [
+            [
+                "Main",
+                7812e6
+            ]
+        ],
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_psk_demod",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 15e6,
+                    "rrc_alpha": 0.5,
+                    "pll_bw": 0.002,
+                    "clock_omega_relative_limit": 0.0002,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 30,
+                    "timing_proportional_gain": 8000,
+                    "timing_integral_gain": 30,
+                    "fpga_viterbi_decoded": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_ccsds_conv_concat_decoder",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "cadu_size": 8192,
+                    "viterbi_ber_thresold": 0.300,
+                    "viterbi_outsync_after": 20,
+                    "derandomize": true,
+                    "nrzm": true,
+                    "rs_i": 4,
+                    "rs_type": "rs223",
+                    "rs_usecheck": true,
+                    "fpga_viterbi_decoded": true
+                }
+            },
+            "products": {
+                "module": "jpss_instruments",
+                "parameters": {
+                    "npp_mode": true,
+                    "use_ephemeris": true
+                }
+            }
+        }
+    },
+    "jpss_hrd_fpga": {
+        "name": "JPSS-2/3/4 HRD FPGA",
+        "live": [
+            1,
+            2
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 40e6
+            },
+            "use_ephemeris": {
+                "type": "bool",
+                "value": true,
+                "name": "Use Ephemeris",
+                "description": "Use Ephemeris data from HRD instead of TLE"
+            }
+        },
+        "frequencies": [
+            [
+                "Main",
+                7812e6
+            ]
+        ],
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_psk_demod",
+                "parameters": {
+                    "constellation": "oqpsk",
+                    "symbolrate": 25e6,
+                    "rrc_alpha": 0.5,
+                    "pll_bw": 0.002,
+                    "clock_omega_relative_limit": 0.0001,
+                    "costas_max_offset": 200e3,
+                    "costas_proportional_gain": 2000,
+                    "costas_integral_gain": 10,
+                    "timing_proportional_gain": 4000,
+                    "timing_integral_gain": 20,
+                    "fpga_viterbi_decoded": true
+                }
+            },
+            "cadu": {
+                "module": "fpga_ccsds_conv_concat_decoder",
+                "parameters": {
+                    "constellation": "oqpsk",
+                    "cadu_size": 10232,
+                    "viterbi_ber_thresold": 0.300,
+                    "viterbi_outsync_after": 20,
+                    "derandomize": true,
+                    "nrzm": true,
+                    "rs_i": 5,
+                    "rs_type": "rs223",
+                    "rs_usecheck": true,
+                    "fpga_viterbi_decoded": true
+                }
+            },
+            "products": {
+                "module": "jpss_instruments",
+                "parameters": {
+                    "npp_mode": false,
+                    "use_ephemeris": true
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,138 @@
+{
+    "npp_hrd_bladerf_fpga": {
+        "name": "Suomi NPP / JPSS-1 HRD (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 25000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": false,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA Viterbi decoder"
+            },
+            "use_ephemeris": {
+                "type": "bool",
+                "value": true,
+                "name": "Use Ephemeris",
+                "description": "Use Ephemeris data from HRD instead of TLE"
+            }
+        },
+        "frequencies": [
+            [
+                "Main",
+                7812000000
+            ]
+        ],
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "symbolrate": 15000000,
+                    "rrc_alpha": 0.5,
+                    "clock_omega_relative_limit": 0.0002,
+                    "costas_max_offset": 200000,
+                    "costas_proportional_gain": 3000,
+                    "costas_integral_gain": 30,
+                    "timing_proportional_gain": 8000,
+                    "timing_integral_gain": 30
+                }
+            },
+            "cadu": {
+                "module": "fpga_ccsds_conv_concat_decoder",
+                "parameters": {
+                    "constellation": "qpsk",
+                    "cadu_size": 8192,
+                    "viterbi_ber_thresold": 0.3,
+                    "viterbi_outsync_after": 20,
+                    "derandomize": true,
+                    "nrzm": true,
+                    "rs_i": 4,
+                    "rs_type": "rs223",
+                    "rs_usecheck": true
+                }
+            },
+            "products": {
+                "module": "jpss_instruments",
+                "parameters": {
+                    "npp_mode": true,
+                    "use_ephemeris": true
+                }
+            }
+        }
+    },
+    "jpss_hrd_bladerf_fpga": {
+        "name": "JPSS-2 HRD (bladeRF FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 40000000
+            },
+            "fpga_viterbi_decoded": {
+                "type": "bool",
+                "value": true,
+                "name": "FPGA Viterbi",
+                "description": "Use the bladeRF FPGA Viterbi decoder"
+            },
+            "use_ephemeris": {
+                "type": "bool",
+                "value": true,
+                "name": "Use Ephemeris",
+                "description": "Use Ephemeris data from HRD instead of TLE"
+            }
+        },
+        "frequencies": [
+            [
+                "Main",
+                7812000000
+            ]
+        ],
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_bladerf_symbols",
+                "parameters": {
+                    "constellation": "oqpsk",
+                    "symbolrate": 25000000,
+                    "rrc_alpha": 0.5,
+                    "clock_omega_relative_limit": 0.0001,
+                    "costas_max_offset": 200000,
+                    "costas_proportional_gain": 2000,
+                    "costas_integral_gain": 10,
+                    "timing_proportional_gain": 4000,
+                    "timing_integral_gain": 20
+                }
+            },
+            "cadu": {
+                "module": "fpga_ccsds_conv_concat_decoder",
+                "parameters": {
+                    "constellation": "oqpsk",
+                    "cadu_size": 10232,
+                    "viterbi_ber_thresold": 0.3,
+                    "viterbi_outsync_after": 20,
+                    "derandomize": true,
+                    "nrzm": true,
+                    "rs_i": 5,
+                    "rs_type": "rs223",
+                    "rs_usecheck": true
+                }
+            },
+            "products": {
+                "module": "jpss_instruments",
+                "parameters": {
+                    "npp_mode": false,
+                    "use_ephemeris": true
+                }
+            }
+        }
+    }
+}

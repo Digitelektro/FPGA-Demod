@@ -5,9 +5,9 @@
 #include <optional>
 #include <vector>
 
-#include "bladerf_symbol_queue.h"
 #include "fpga_demod_controls.h"
 #include "fpga_demod_settings.h"
+#include "fpga_symbol_queue.h"
 #include "pipeline/module.h"
 
 namespace SatDumpFpgaDemod {
@@ -38,8 +38,8 @@ private:
   void forwardSymbols();
 
   std::weak_ptr<BladeRfSession> mSession;
-  std::shared_ptr<BladeRfSymbolQueue> mQueue;
-  std::optional<BladeRfSymbolQueue::Subscription> mSubscription;
+  std::shared_ptr<FpgaSymbolQueue> mQueue;
+  std::optional<FpgaSymbolQueue::Subscription> mSubscription;
   std::atomic<bool> mStopping{false};
   std::atomic<uint64_t> mForwardedSymbols{0};
   FpgaDemodSettings mSettings;

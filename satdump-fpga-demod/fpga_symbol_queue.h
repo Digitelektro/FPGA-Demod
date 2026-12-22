@@ -11,29 +11,27 @@
 
 namespace SatDumpFpgaDemod {
 
-class BladeRfSymbolQueue {
+class FpgaSymbolQueue {
 public:
   using Subscription = uint64_t;
 
-  BladeRfSymbolQueue();
+  FpgaSymbolQueue();
 
-  // Only one consumer may attach while the source is streaming.
+  void startStreaming();
+  void stopStreaming();
+
+  // A subscription identifies one pipeline attachment. Detaching or stopping
+  // discards queued samples and wakes any blocked reader.
   std::optional<Subscription> attach();
   void detach(Subscription subscription);
+  std::optional<Subscription> activeSubscription() const;
 
-  // Wait for symbols and return up to capacity. Returns zero on detach or stop.
+  // The receive worker can publish without waiting for space.
+  void enqueue(Subscription subscription, const FpgaDemod::IqSample* samples, size_t count);
   size_t read(Subscription subscription, FpgaDemod::IqSample* samples, size_t capacity);
   uint64_t droppedSamples() const;
 
 private:
-  friend class BladeRfFpgaSource;
-  friend class BladeRfSession;
-
-  void startStreaming();
-  void stopStreaming();
-  std::optional<Subscription> activeSubscription() const;
-  void enqueue(Subscription subscription, const FpgaDemod::IqSample* samples, size_t count);
-
   static constexpr size_t cCapacity = 10 * 1024 * 1024 / sizeof(FpgaDemod::IqSample);
   std::vector<FpgaDemod::IqSample> mSamples;
   mutable std::mutex mMutex;

@@ -14,6 +14,7 @@ add_library(fpga_demod_support SHARED
     main.cpp
     fpga_demod_controls.cpp
     fpga_demod_settings.cpp
+    fpga_symbol_queue.cpp
     m2m4_snr_estimator.cpp
     fpga_decoders/module_fpga_ccsds_conv_concat_decoder.cpp
     fpga_decoders/module_fpga_fengyun_ahrpt_decoder.cpp
@@ -76,7 +77,6 @@ if(FPGA_DEMOD_ENABLE_BLADERF)
     if(BLADERF_INCLUDE_DIR AND BLADERF_LIBRARY AND FPGA_DEMOD_BLADERF_HAS_SC8)
         target_sources(fpga_demod_support PRIVATE
             bladerf/bladerf_fpga_source.cpp
-            bladerf/bladerf_symbol_queue.cpp
         )
         target_compile_definitions(fpga_demod_support PRIVATE FPGA_DEMOD_HAS_BLADERF=1)
         target_include_directories(fpga_demod_support PRIVATE "${BLADERF_INCLUDE_DIR}")

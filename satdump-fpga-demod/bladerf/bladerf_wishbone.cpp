@@ -30,7 +30,7 @@ void BladeRfSession::writeRegister(const FpgaDemod::ConfigWrite& write) {
   }
 }
 
-BladeRfSymbolQueue::Subscription BladeRfSession::configureAndAttach(const std::vector<FpgaDemod::ConfigWrite>& writes) {
+FpgaSymbolQueue::Subscription BladeRfSession::configureAndAttach(const std::vector<FpgaDemod::ConfigWrite>& writes) {
   const std::lock_guard lock(mControlMutex);
   if (mSymbolQueue->activeSubscription()) {
     throw std::runtime_error("A pipeline is already using this bladeRF FPGA source");
@@ -53,7 +53,7 @@ BladeRfSymbolQueue::Subscription BladeRfSession::configureAndAttach(const std::v
   return *subscription;
 }
 
-void BladeRfSession::clearIntegrators(BladeRfSymbolQueue::Subscription subscription, FpgaDemod::IntegratorClearMask mask) {
+void BladeRfSession::clearIntegrators(FpgaSymbolQueue::Subscription subscription, FpgaDemod::IntegratorClearMask mask) {
   const std::lock_guard lock(mControlMutex);
   if (mStreaming && mSymbolQueue->activeSubscription() == subscription) {
     writeRegister(FpgaDemod::makeClearIntegrators(mask));

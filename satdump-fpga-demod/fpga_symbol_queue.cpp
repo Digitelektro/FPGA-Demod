@@ -1,13 +1,13 @@
-#include "bladerf_symbol_queue.h"
+#include "fpga_symbol_queue.h"
 
 #include <algorithm>
 #include <stdexcept>
 
 namespace SatDumpFpgaDemod {
 
-BladeRfSymbolQueue::BladeRfSymbolQueue() : mSamples(cCapacity) {}
+FpgaSymbolQueue::FpgaSymbolQueue() : mSamples(cCapacity) {}
 
-std::optional<BladeRfSymbolQueue::Subscription> BladeRfSymbolQueue::attach() {
+std::optional<FpgaSymbolQueue::Subscription> FpgaSymbolQueue::attach() {
   const std::lock_guard lock(mMutex);
   if (!mStreaming || mSubscription) {
     return std::nullopt;
@@ -17,7 +17,7 @@ std::optional<BladeRfSymbolQueue::Subscription> BladeRfSymbolQueue::attach() {
   return mSubscription;
 }
 
-void BladeRfSymbolQueue::detach(Subscription subscription) {
+void FpgaSymbolQueue::detach(Subscription subscription) {
   {
     const std::lock_guard lock(mMutex);
     if (mSubscription != subscription) {
@@ -29,12 +29,12 @@ void BladeRfSymbolQueue::detach(Subscription subscription) {
   mDataReady.notify_all();
 }
 
-size_t BladeRfSymbolQueue::read(Subscription subscription, FpgaDemod::IqSample* samples, size_t capacity) {
+size_t FpgaSymbolQueue::read(Subscription subscription, FpgaDemod::IqSample* samples, size_t capacity) {
   if (capacity == 0) {
     return 0;
   }
   if (samples == nullptr) {
-    throw std::invalid_argument("bladeRF symbol buffer is null");
+    throw std::invalid_argument("FPGA symbol buffer is null");
   }
 
   std::unique_lock lock(mMutex);
@@ -54,17 +54,17 @@ size_t BladeRfSymbolQueue::read(Subscription subscription, FpgaDemod::IqSample* 
   return count;
 }
 
-uint64_t BladeRfSymbolQueue::droppedSamples() const {
+uint64_t FpgaSymbolQueue::droppedSamples() const {
   const std::lock_guard lock(mMutex);
   return mDroppedSamples;
 }
 
-void BladeRfSymbolQueue::startStreaming() {
+void FpgaSymbolQueue::startStreaming() {
   const std::lock_guard lock(mMutex);
   mStreaming = true;
 }
 
-void BladeRfSymbolQueue::stopStreaming() {
+void FpgaSymbolQueue::stopStreaming() {
   {
     const std::lock_guard lock(mMutex);
     mStreaming = false;
@@ -74,12 +74,12 @@ void BladeRfSymbolQueue::stopStreaming() {
   mDataReady.notify_all();
 }
 
-std::optional<BladeRfSymbolQueue::Subscription> BladeRfSymbolQueue::activeSubscription() const {
+std::optional<FpgaSymbolQueue::Subscription> FpgaSymbolQueue::activeSubscription() const {
   const std::lock_guard lock(mMutex);
   return mSubscription;
 }
 
-void BladeRfSymbolQueue::enqueue(Subscription subscription, const FpgaDemod::IqSample* samples, size_t count) {
+void FpgaSymbolQueue::enqueue(Subscription subscription, const FpgaDemod::IqSample* samples, size_t count) {
   if (count == 0) {
     return;
   }

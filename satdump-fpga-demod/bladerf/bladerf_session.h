@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "bladerf_symbol_queue.h"
+#include "fpga_symbol_queue.h"
 
 namespace SatDumpFpgaDemod {
 
@@ -26,12 +26,12 @@ public:
   static std::shared_ptr<BladeRfSession> findActive(const std::string& serial);
   uint64_t sampleRate() const;
   RxStats rxStats() const;
-  const std::shared_ptr<BladeRfSymbolQueue>& symbolQueue() const;
+  const std::shared_ptr<FpgaSymbolQueue>& symbolQueue() const;
 
   // The demod image's Wishbone transactions write complete register fields.
   // Serialize startup and claim the symbol queue only after readback succeeds.
-  BladeRfSymbolQueue::Subscription configureAndAttach(const std::vector<FpgaDemod::ConfigWrite>& writes);
-  void clearIntegrators(BladeRfSymbolQueue::Subscription subscription, FpgaDemod::IntegratorClearMask mask);
+  FpgaSymbolQueue::Subscription configureAndAttach(const std::vector<FpgaDemod::ConfigWrite>& writes);
+  void clearIntegrators(FpgaSymbolQueue::Subscription subscription, FpgaDemod::IntegratorClearMask mask);
 
 private:
   friend class BladeRfFpgaSource;
@@ -46,7 +46,7 @@ private:
 
   const std::string mSerial;
   std::unique_ptr<bladerf, decltype(&bladerf_close)> mDevice{nullptr, bladerf_close};
-  std::shared_ptr<BladeRfSymbolQueue> mSymbolQueue{std::make_shared<BladeRfSymbolQueue>()};
+  std::shared_ptr<FpgaSymbolQueue> mSymbolQueue{std::make_shared<FpgaSymbolQueue>()};
   std::mutex mControlMutex;
   std::atomic<uint64_t> mSampleRate{0};
   std::atomic<bool> mStreaming{false};

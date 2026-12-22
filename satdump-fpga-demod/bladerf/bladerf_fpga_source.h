@@ -13,7 +13,7 @@
 namespace SatDumpFpgaDemod {
 
 class BladeRfSession;
-class BladeRfSymbolQueue;
+class FpgaSymbolQueue;
 
 class BladeRfFpgaSource final : public dsp::DSPSampleSource {
 public:
@@ -33,7 +33,7 @@ public:
   uint64_t get_samplerate() override;
 
   // The queue is available once the device has been opened.
-  std::shared_ptr<BladeRfSymbolQueue> symbolQueue() const;
+  std::shared_ptr<FpgaSymbolQueue> symbolQueue() const;
 
   static std::string getID();
   static std::shared_ptr<dsp::DSPSampleSource> getInstance(dsp::SourceDescriptor source);

@@ -12,8 +12,8 @@
 #include <utility>
 
 #include "bladerf_session.h"
-#include "bladerf_symbol_queue.h"
 #include "common/rimgui.h"
+#include "fpga_symbol_queue.h"
 #include "logger.h"
 
 namespace SatDumpFpgaDemod {
@@ -118,7 +118,7 @@ BladeRfSession::RxStats BladeRfSession::rxStats() const {
   return {mRxMetadataEnabled.load(), mRxOverruns.load(), mRxDiscontinuities.load(), mRxMissingFrames.load()};
 }
 
-const std::shared_ptr<BladeRfSymbolQueue>& BladeRfSession::symbolQueue() const {
+const std::shared_ptr<FpgaSymbolQueue>& BladeRfSession::symbolQueue() const {
   return mSymbolQueue;
 }
 
@@ -532,7 +532,7 @@ uint64_t BladeRfFpgaSource::get_samplerate() {
   return mSampleRate;
 }
 
-std::shared_ptr<BladeRfSymbolQueue> BladeRfFpgaSource::symbolQueue() const {
+std::shared_ptr<FpgaSymbolQueue> BladeRfFpgaSource::symbolQueue() const {
   return mSession ? mSession->symbolQueue() : nullptr;
 }
 

@@ -12,6 +12,10 @@
 #ifdef FPGA_DEMOD_HAS_BLADERF_WISHBONE
 #include "bladerf/module_bladerf_symbols.h"
 #endif
+#ifdef FPGA_DEMOD_HAS_USRP
+#include "usrp/module_usrp_symbols.h"
+#include "usrp/usrp_fpga_source.h"
+#endif
 
 class FpgaDemodSupport final : public satdump::Plugin {
 public:
@@ -27,6 +31,12 @@ public:
       event.dsp_sources_registry.emplace(BladeRfFpgaSource::getID(), dsp::RegisteredSource{BladeRfFpgaSource::getInstance, BladeRfFpgaSource::getAvailableSources});
     });
 #endif
+#ifdef FPGA_DEMOD_HAS_USRP
+    satdump::eventBus->register_handler<dsp::RegisterDSPSampleSourcesEvent>([](const dsp::RegisterDSPSampleSourcesEvent& event) {
+      using SatDumpFpgaDemod::UsrpFpgaSource;
+      event.dsp_sources_registry.emplace(UsrpFpgaSource::getID(), dsp::RegisteredSource{UsrpFpgaSource::getInstance, UsrpFpgaSource::getAvailableSources});
+    });
+#endif
   }
 
 private:
@@ -38,6 +48,9 @@ private:
     REGISTER_MODULE_EXTERNAL(event.modules_registry, SatDumpFpgaDemod::FpgaFengyunAhrptDecoderModule);
 #ifdef FPGA_DEMOD_HAS_BLADERF_WISHBONE
     REGISTER_MODULE_EXTERNAL(event.modules_registry, SatDumpFpgaDemod::BladeRfSymbolModule);
+#endif
+#ifdef FPGA_DEMOD_HAS_USRP
+    REGISTER_MODULE_EXTERNAL(event.modules_registry, SatDumpFpgaDemod::UsrpSymbolModule);
 #endif
   }
 };

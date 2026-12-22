@@ -7,6 +7,7 @@ if(NOT TARGET fpga_demod::fpga_demod)
 endif()
 option(FPGA_DEMOD_BUILD_TANG_MEGA_60K "Build the Tang Mega 60K UDP demodulator and install its pipelines" OFF)
 option(FPGA_DEMOD_ENABLE_BLADERF "Build the bladeRF FPGA Recorder source" ON)
+option(FPGA_DEMOD_ENABLE_USRP "Build the USRP FPGA Recorder source when UHD is available" ON)
 
 set(satdump_pipeline_install_dir "share/satdump/resources/pipelines")
 
@@ -96,6 +97,27 @@ if(FPGA_DEMOD_ENABLE_BLADERF)
         endif()
     else()
         message(STATUS "bladeRF FPGA source disabled (requires libbladeRF with SC8_Q7)")
+    endif()
+endif()
+
+if(FPGA_DEMOD_ENABLE_USRP)
+    find_package(UHD QUIET)
+    if(UHD_FOUND)
+        target_sources(fpga_demod_support PRIVATE
+            usrp/module_usrp_symbols.cpp
+            usrp/usrp_fpga_source.cpp
+            usrp/usrp_session.cpp
+            usrp/usrp_config_access.cpp
+        )
+        target_compile_definitions(fpga_demod_support PRIVATE FPGA_DEMOD_HAS_USRP=1)
+        target_include_directories(fpga_demod_support PRIVATE ${UHD_INCLUDE_DIRS})
+        target_link_libraries(fpga_demod_support PRIVATE ${UHD_LIBRARIES})
+        install(DIRECTORY resources/pipelines/
+            DESTINATION "${satdump_pipeline_install_dir}"
+            FILES_MATCHING PATTERN "*_usrp.json"
+        )
+    else()
+        message(STATUS "USRP FPGA source disabled (requires UHD development files)")
     endif()
 endif()
 

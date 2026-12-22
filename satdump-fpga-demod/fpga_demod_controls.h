@@ -1,8 +1,10 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <mutex>
 #include <variant>
 
 #include "common/dsp/complex.h"
@@ -49,6 +51,9 @@ public:
   }
 
 private:
+  std::mutex mConstellationMutex;
+  std::array<complex_t, CONST_SIZE> mPendingConstellation;
+  int mPendingConstellationSize{0};
   satdump::widgets::ConstellationViewer mConstellation;
   satdump::widgets::SNRPlotViewer mSnrPlot{};
   M2M4SNREstimator mSnrEstimator;

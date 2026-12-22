@@ -12,7 +12,7 @@ std::optional<FpgaSymbolQueue::Subscription> FpgaSymbolQueue::attach() {
   if (!mStreaming || mSubscription) {
     return std::nullopt;
   }
-  mDroppedSamples = 0;
+  mDroppedSamples.store(0, std::memory_order_relaxed);
   mSubscription = mNextSubscription++;
   return mSubscription;
 }
@@ -55,8 +55,7 @@ size_t FpgaSymbolQueue::read(Subscription subscription, FpgaDemod::IqSample* sam
 }
 
 uint64_t FpgaSymbolQueue::droppedSamples() const {
-  const std::lock_guard lock(mMutex);
-  return mDroppedSamples;
+  return mDroppedSamples.load(std::memory_order_relaxed);
 }
 
 void FpgaSymbolQueue::startStreaming() {
@@ -92,7 +91,9 @@ void FpgaSymbolQueue::enqueue(Subscription subscription, const FpgaDemod::IqSamp
 
     // Keep already queued symbols and count the newest samples that did not fit.
     const size_t accepted = std::min(count, mSamples.size() - mQueuedSamples);
-    mDroppedSamples += count - accepted;
+    if (accepted < count) {
+      mDroppedSamples.fetch_add(count - accepted, std::memory_order_relaxed);
+    }
     if (accepted == 0) {
       return;
     }

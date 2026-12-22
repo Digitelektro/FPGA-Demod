@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -40,7 +41,7 @@ private:
   Subscription mNextSubscription{0};
   size_t mReadIndex{0};
   size_t mQueuedSamples{0};
-  uint64_t mDroppedSamples{0};
+  std::atomic<uint64_t> mDroppedSamples{0};
   bool mStreaming{false};
 };
 

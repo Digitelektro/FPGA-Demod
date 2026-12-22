@@ -1,0 +1,70 @@
+{
+    "elektro_rdas_usrp_fpga": {
+        "name": "ELEKTRO-L RDAS (USRP FPGA)",
+        "live": [
+            1,
+            2
+        ],
+        "parameters": {
+            "samplerate": {
+                "value": 48000000
+            },
+            "satellite_number": {
+                "type": "options",
+                "value": "0",
+                "name": "ELEKTRO Satellite",
+                "options": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                ],
+                "description": "Select the satellite for MSU-GS product processing"
+            },
+            "apply_correction": {
+                "type": "bool",
+                "value": false,
+                "name": "Apply rudimentary correction",
+                "description": "Fill gaps based on frame order. Dropped frames can distort imagery and prevent projection."
+            }
+        },
+        "frequencies": [
+            [
+                "RDAS",
+                7500000000
+            ]
+        ],
+        "work": {
+            "baseband": {},
+            "soft": {
+                "module": "fpga_usrp_symbols",
+                "parameters": {
+                    "constellation": "bpsk",
+                    "symbolrate": 30720000,
+                    "rrc_alpha": 0.5,
+                    "costas_max_offset": 200000,
+                    "costas_proportional_gain": 30000,
+                    "costas_integral_gain": 10,
+                    "timing_proportional_gain": 4000,
+                    "timing_integral_gain": 4
+                }
+            },
+            "cadu": {
+                "module": "ccsds_simple_psk_decoder",
+                "parameters": {
+                    "constellation": "bpsk",
+                    "cadu_size": 8192,
+                    "derandomize": true,
+                    "nrzm": true,
+                    "rs_i": 0
+                }
+            },
+            "products": {
+                "module": "elektro_arktika_msugs",
+                "parameters": {}
+            }
+        }
+    }
+}

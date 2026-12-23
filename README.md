@@ -110,7 +110,7 @@ In the SatDump Recorder, select **bladeRF FPGA**. Set the sample rate and downco
 
 1. Choose the bitstream from the directory matching your board's FPGA variant and copy it into a separate directory containing your UHD firmware images. Each variant uses the filename `usrp_b210_fpga.bin` so UHD can load it when SatDump opens the radio.
 2. In SatDump's **USRP SDR** settings, clear **Use default UHD firmware images path** and set **UHD Images Path** to that directory.
-3. Connect the RF signal to the input identified in SatDump's stock USRP source as frontend **FE-RX1** with antenna **RX2**. The FPGA source uses this frontend (`A:B`) as its single receive channel.
+3. Connect the RF signal to the physical **RX1 SMA**. The FPGA source selects UHD subdevice `A:A`, streamer channel `0`, and UHD antenna `RX2` to receive from the demodulator on `radio_0`. Subdevice `A:B` uses the stock RX/TX path on `radio_1`.
 4. In the Recorder, select **USRP FPGA** and set the sample rate and downconverter offset for the signal. Start reception and choose the matching **(USRP FPGA)** live pipeline.
 
 ### Tang Mega 60K

@@ -39,7 +39,8 @@ UsrpSession::UsrpSession(const std::string& deviceId) : mDeviceId(deviceId) {
 #endif
   mDevice = uhd::usrp::multi_usrp::make(address);
   if (address.get("product", "") == "B210") {
-    mDevice->set_rx_subdev_spec(uhd::usrp::subdev_spec_t("A:B"));
+    mDevice->set_rx_subdev_spec(uhd::usrp::subdev_spec_t("A:A"));
+    mDevice->set_rx_antenna("RX2", cRxChannel);
   }
 }
 

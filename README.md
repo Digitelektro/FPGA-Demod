@@ -9,14 +9,17 @@ This repository contains the [C++17 host driver](libfpga_demod/), which handles 
 | Hardware | How it connects to SatDump |
 | --- | --- |
 | **Nuand bladeRF 2.0 micro xA4** | The **bladeRF FPGA** Recorder source sends raw IQ from RX1 to the waterfall and recording path and receives FPGA-demodulated symbols from RX2 over USB. |
+| **LibreSDR B210 (Artix-7 XC7A100T)** | The **USRP FPGA** Recorder source uses one UHD receive channel for the waterfall and recording path and delivers FPGA-demodulated symbols or decoded bits to the live pipeline. |
 | **Sipeed Tang Mega 60K** | The optional Ethernet pipeline sends live or recorded IQ to the FPGA over UDP and receives demodulated symbols or decoded bits. The live SDR is selected through SatDump. |
-Support for the USRP B210 and compatible boards is planned.
 
 ## FPGA bitstreams
 
 | Hardware | Bitstream |
 | --- | --- |
 | bladeRF 2.0 micro xA4 | [demodxA4.rbf](bitstreams/bladerf-micro-a4/demodxA4.rbf) |
+| LibreSDR B210 (Artix-7 XC7A100T) | [usrp_b210_fpga.bin](bitstreams/libresdr/XC7A100T/usrp_b210_fpga.bin) |
+| LibreSDR B210 (Artix-7 XC7A75T) | Planned |
+| LibreSDR B210 (Artix-7 XC7A200T) | Planned |
 | Tang Mega 60K | [tangmega60k_demodulator](bitstreams/tang-mega-60k/tangmega60k_demodulator.zip) |
 
 ### bladeRF FPGA update
@@ -43,6 +46,8 @@ bladeRF-cli -L bitstreams/bladerf-micro-a4/demodxA4.rbf
 
 Use a recent SatDump 2.x build with its development headers and VOLK installed. The reference source revision is the [SatDump submodule](external/SatDump/) pinned by this repository.
 
+For LibreSDR B210 support, install the UHD development files (for example, `libuhd-dev` on Debian or Ubuntu) before configuring either build below. The USRP FPGA source and its pipelines are included when CMake finds UHD.
+
 ```sh
 cmake -S . -B build/plugin
 cmake --build build/plugin --parallel
@@ -55,6 +60,7 @@ By default, the install uses the detected SatDump prefix and library directory. 
 | --- | --- |
 | `-DFPGA_DEMOD_BUILD_TANG_MEGA_60K=OFF` | Build the Tang Mega 60K UDP demodulator and install its pipelines. Default is `OFF`. |
 | `-DFPGA_DEMOD_ENABLE_BLADERF=ON` | Skip the bladeRF Recorder source, symbol processing module, and their pipelines. Default is `ON`. |
+| `-DFPGA_DEMOD_ENABLE_USRP=ON` | Build the USRP FPGA Recorder source and symbol processing module, and install their pipelines when UHD is available. Default is `ON`. |
 | `-DFPGA_DEMOD_BUILD_SATDUMP_PLUGIN=ON` | Build and install the host driver by itself. Default is `ON`. |
 
 To uninstall the files recorded by the latest install from this build directory:
@@ -80,15 +86,17 @@ The script uses the available processors by default. Set `CMAKE_BUILD_PARALLEL_L
 
 The [pipeline presets](satdump-fpga-demod/resources/pipelines/) contain the decoder options for each hardware variant. Add a pipeline JSON file to configure another satellite.
 
-| Satellite | Service | Modulation | Recommended sample rate |
-| --- | --- | --- | --- |
-| Aqua | Direct Broadcast | OQPSK | 15 Msps |
-| Suomi NPP / JPSS-1 | HRD | QPSK | 25 Msps |
-| JPSS-2 | HRD | OQPSK | 40 Msps |
-| FengYun-3 D/E/F/H | AHRPT | QPSK | 55 Msps |
-| FengYun-3 G | AHRPT | QPSK | 15 Msps |
-| Elektro-L | RDAS | BPSK | 55 Msps |
-| Arktika-M | RDAS | BPSK | 55 Msps |
+| Satellite | Service | Modulation | bladeRF sample rate | LibreSDR B210 sample rate |
+| --- | --- | --- | --- | --- |
+| Aqua | Direct Broadcast | OQPSK | 15 Msps | 15 Msps |
+| Suomi NPP / JPSS-1 | HRD | QPSK | 25 Msps | 25 Msps |
+| JPSS-2 | HRD | OQPSK | 40 Msps | 40 Msps |
+| FengYun-3 D/E/F/H | AHRPT | QPSK | 55 Msps | 61.44 Msps |
+| FengYun-3 G | AHRPT | QPSK | 15 Msps | 15 Msps |
+| Elektro-L | RDAS | BPSK | 55 Msps | 55 Msps |
+| Arktika-M | RDAS | BPSK | 55 Msps | 55 Msps |
+
+Note: For FengYun-3 D/E/F/H on the LibreSDR B210, use **61.44 Msps** in the Recorder. At 38.4 Msym/s, the FPGA's rate-3/4 Viterbi decoder needs about 58 MHz to sustain traceback. With less sample rate it won't work properly.
 
 ## Using the plugin
 
@@ -97,6 +105,13 @@ The [pipeline presets](satdump-fpga-demod/resources/pipelines/) contain the deco
 **Connect the RF signal to RX1. Only the physical RX1 input is currently supported.** RX1 remains available as a normal raw IQ stream for SatDump's waterfall and recording. The FPGA demodulates the same RX1 signal and sends the resulting data to the decoder over the logical RX2 stream.
 
 In the SatDump Recorder, select **bladeRF FPGA**. Set the sample rate and downconverter offset for the signal, then choose its **(bladeRF FPGA)** live pipeline.
+
+### LibreSDR B210
+
+1. Choose the bitstream from the directory matching your board's FPGA variant and copy it into a separate directory containing your UHD firmware images. Each variant uses the filename `usrp_b210_fpga.bin` so UHD can load it when SatDump opens the radio.
+2. In SatDump's **USRP SDR** settings, clear **Use default UHD firmware images path** and set **UHD Images Path** to that directory.
+3. Connect the RF signal to the input identified in SatDump's stock USRP source as frontend **FE-RX1** with antenna **RX2**. The FPGA source uses this frontend (`A:B`) as its single receive channel.
+4. In the Recorder, select **USRP FPGA** and set the sample rate and downconverter offset for the signal. Start reception and choose the matching **(USRP FPGA)** live pipeline.
 
 ### Tang Mega 60K
 

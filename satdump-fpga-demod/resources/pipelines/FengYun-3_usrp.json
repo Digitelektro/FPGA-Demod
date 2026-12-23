@@ -13,7 +13,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 55000000
+                "value": 61440000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",
@@ -85,7 +85,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 55000000
+                "value": 61440000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",
@@ -157,7 +157,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 55000000
+                "value": 61440000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",
@@ -229,7 +229,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 55000000
+                "value": 61440000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",

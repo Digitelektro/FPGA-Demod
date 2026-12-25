@@ -7,7 +7,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 48000000
+                "value": 55e6
             },
             "satellite_number": {
                 "type": "options",

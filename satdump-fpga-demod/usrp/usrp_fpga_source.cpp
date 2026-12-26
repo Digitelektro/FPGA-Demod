@@ -8,6 +8,7 @@
 
 #include "common/rimgui.h"
 #include "logger.h"
+#include "ui_tooltip.h"
 
 namespace SatDumpFpgaDemod {
 
@@ -214,9 +215,12 @@ void UsrpFpgaSource::drawControlUI() {
 
   if (mSession) {
     const auto rx = mSession->rxStats();
-    ImGui::Text("SDR tuned to %.6f MHz", mSession->rxFrequency() / 1e6);
-    ImGui::Text("RX %llu S/s | Overruns %llu | Sequence errors %llu", static_cast<unsigned long long>(get_samplerate()), static_cast<unsigned long long>(rx.overruns), static_cast<unsigned long long>(rx.sequenceErrors));
+    ImGui::Text("Overruns %llu", static_cast<unsigned long long>(rx.overruns));
+    showTooltipAboveLastItem("UHD reports an overrun when the USB receive buffer fills up and samples are dropped.");
+    ImGui::SameLine(0.0F, 0.0F);
+    ImGui::Text(" | Sequence errors %llu", static_cast<unsigned long long>(rx.sequenceErrors));
     ImGui::Text("Recorder drops (blocks) %llu", static_cast<unsigned long long>(mRecorderDroppedBlocks.load(std::memory_order_relaxed)));
+    showTooltipAboveLastItem("Counts blocks dropped when the Recorder thread can't keep up and its queue fills.");
   }
   if (mReceiveFailed) {
     ImGui::TextUnformatted("USRP RX stopped. See the log for details.");

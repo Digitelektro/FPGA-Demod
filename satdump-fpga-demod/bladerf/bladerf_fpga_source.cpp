@@ -15,6 +15,7 @@
 #include "common/rimgui.h"
 #include "fpga_symbol_queue.h"
 #include "logger.h"
+#include "ui_tooltip.h"
 
 namespace SatDumpFpgaDemod {
 
@@ -388,6 +389,7 @@ void BladeRfFpgaSource::drawControlUI() {
     ImGui::BeginDisabled(mReceiveThread.joinable());
     ImGui::Checkbox("RX metadata", &mUseRxMetadata);
     ImGui::EndDisabled();
+    showTooltipAboveLastItem("Turn on to report sample drops in the USB receive stream.");
     auto biasEnabled = mBiasEnabled;
     if (RImGui::Checkbox("Bias-Tee (RX1)", &biasEnabled)) {
       if (mReceiving) {

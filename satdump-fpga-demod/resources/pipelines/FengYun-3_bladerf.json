@@ -298,6 +298,9 @@
             ]
         ],
         "parameters": {
+            "samplerate": {
+                "value": 15000000
+            },
             "satellite_rotated": {
                 "type": "bool",
                 "value": false,

@@ -11,7 +11,11 @@
                 8160000000.0
             ]
         ],
-        "samplerate": 15000000.0,
+        "parameters": {
+            "samplerate": {
+                "value": 15000000
+            }
+        },
         "work": {
             "baseband": {},
             "soft": {

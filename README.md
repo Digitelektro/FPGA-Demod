@@ -94,14 +94,16 @@ The [pipeline presets](satdump-fpga-demod/resources/pipelines/) contain the deco
 | Satellite | Service | Modulation | bladeRF sample rate | B210 sample rate |
 | --- | --- | --- | --- | --- |
 | Aqua | Direct Broadcast | OQPSK | 15 Msps | 15 Msps |
-| Suomi NPP / JPSS-1 | HRD | QPSK | 25 Msps | 25 Msps |
-| JPSS-2 | HRD | OQPSK | 40 Msps | 40 Msps |
+| Suomi NPP / JPSS-1 | HRD | QPSK | 25 Msps | 35 Msps |
+| JPSS-2 | HRD | OQPSK | 40 Msps | 55 Msps |
 | FengYun-3 D/E/F/H | AHRPT | QPSK | 55 Msps | 61.44 Msps |
 | FengYun-3 G | AHRPT | QPSK | 15 Msps | 15 Msps |
 | Elektro-L | RDAS | BPSK | 55 Msps | 55 Msps |
 | Arktika-M | RDAS | BPSK | 55 Msps | 55 Msps |
 
-For FengYun-3 D/E/F/H on B210 hardware, use **61.44 Msps** in the Recorder. At 38.4 Msym/s, the FPGA's rate-3/4 Viterbi decoder needs about 58 MHz to sustain traceback.
+On B210 hardware, the RX sample rate sets the DSP clock. With FPGA Viterbi enabled, use **35 Msps** for Suomi NPP / JPSS-1 and **55 Msps** for JPSS-2 in the Recorder. The rate-1/2 Viterbi decoder needs a DSP clock at twice the symbol rate to sustain traceback.
+
+For FengYun-3 D/E/F/H on B210 hardware, use **61.44 Msps** in the Recorder. The rate-3/4 Viterbi decoder needs a DSP clock at 1.5 times the symbol rate to sustain traceback.
 
 ## Using the plugin
 

@@ -7,7 +7,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 25000000
+                "value": 35000000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",
@@ -75,7 +75,7 @@
         ],
         "parameters": {
             "samplerate": {
-                "value": 40000000
+                "value": 55000000
             },
             "fpga_viterbi_decoded": {
                 "type": "bool",

@@ -35,7 +35,7 @@ public:
   static std::shared_ptr<satdump::pipeline::ProcessingModule> getInstance(std::string inputFile, std::string outputFileHint, nlohmann::json parameters);
 
 private:
-  static constexpr size_t cSymbolsPerBlock = 8192;
+  static constexpr size_t cSymbolsPerBlock = 32768;
   static constexpr size_t cMonitorStride = 16;
   static constexpr float cSymbolScale = 128.0F;
 

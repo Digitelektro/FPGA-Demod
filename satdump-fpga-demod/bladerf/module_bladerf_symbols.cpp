@@ -10,7 +10,7 @@
 
 namespace SatDumpFpgaDemod {
 
-constexpr size_t cSymbolsPerBlock = 8192;
+constexpr size_t cSymbolsPerBlock = 32768;
 constexpr size_t cMonitorStride = 16;
 constexpr float cSymbolScale = 128.0F;
 

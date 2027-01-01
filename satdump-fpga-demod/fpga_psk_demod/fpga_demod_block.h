@@ -38,6 +38,8 @@ public:
 
   void start();
   void stop();
+  float inputGain() const noexcept;
+  void setInputGain(float gain) noexcept;
   double transmitRateMsps();
   double receiveRateMsps();
   uint64_t sequenceDiscontinuityCount() const noexcept;
@@ -77,6 +79,7 @@ private:
 
   std::atomic<bool> mRunning{false};
   std::atomic<bool> mTransmitFinished{false};
+  std::atomic<float> mInputGain{1.0F};
   std::atomic<uint64_t> mTransmittedSampleCount{0};
   std::atomic<uint64_t> mReceivedSampleCount{0};
   std::atomic<uint64_t> mSequenceDiscontinuityCount{0};

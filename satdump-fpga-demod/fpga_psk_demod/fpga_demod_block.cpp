@@ -116,6 +116,14 @@ void FpgaDemodBlock::stop() {
   rethrowWorkerException();
 }
 
+float FpgaDemodBlock::inputGain() const noexcept {
+  return mInputGain.load(std::memory_order_relaxed);
+}
+
+void FpgaDemodBlock::setInputGain(float gain) noexcept {
+  mInputGain.store(gain, std::memory_order_relaxed);
+}
+
 void FpgaDemodBlock::transmit() {
   try {
     while (mRunning) {
@@ -126,7 +134,8 @@ void FpgaDemodBlock::transmit() {
         break;
       }
 
-      volk_32f_s32f_convert_8i(reinterpret_cast<int8_t*>(mInputSampleBuffer.data()), reinterpret_cast<const float*>(mInputStream->readBuf), cIqScale, static_cast<unsigned int>(sampleCount * 2));
+      const float scale = cIqScale * inputGain();
+      volk_32f_s32f_convert_8i(reinterpret_cast<int8_t*>(mInputSampleBuffer.data()), reinterpret_cast<const float*>(mInputStream->readBuf), scale, static_cast<unsigned int>(sampleCount * 2));
 
       mInputStream->flush();
 

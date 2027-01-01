@@ -271,6 +271,12 @@ void FpgaPskDemodModule::drawUI(bool window) {
     }
 
     ImGui::BeginDisabled(!canWrite);
+    if (input_data_type == satdump::pipeline::DATA_FILE) {
+      float gain = canWrite ? mFpgaDemodBlock->inputGain() : 1.0F;
+      if (ImGui::SliderFloat("File IQ gain", &gain, 0.1F, 10.0F, "%.2fx", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp) && canWrite) {
+        mFpgaDemodBlock->setInputGain(gain);
+      }
+    }
     const auto drawFeature = [this](const char* label, bool& enabled, ControlMask mask) {
       bool requested = enabled;
       if (ImGui::Checkbox(label, &requested) && queueConfigWrite(requested ? makeControlSet(mask) : makeControlClear(mask))) {
